@@ -1,0 +1,126 @@
+---
+title: "EDA research"
+author: "Rizon, Rogin Bryan"
+date: "2026-01-06"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+library(tidyverse)
+
+
+```
+
+```{r}
+vg <- read.csv("vgchartz-2024.csv")
+
+# Preview the data
+head(vg)
+
+```
+
+```{r}
+str(vg)
+summary(vg)
+
+```
+
+```{r}
+region_sales <- vg %>%
+  summarise(
+    North_America = sum(na_sales, na.rm = TRUE),
+    Japan = sum(jp_sales, na.rm = TRUE),
+    Europe_PAL = sum(pal_sales, na.rm = TRUE),
+    Other = sum(other_sales, na.rm = TRUE)
+  )
+
+region_sales
+
+
+```
+
+```{r}
+top_platforms <- vg %>%
+  group_by(console) %>%
+  summarise(Total_Sales = sum(total_sales, na.rm = TRUE)) %>%
+  arrange(desc(Total_Sales)) %>%
+  slice_head(n = 10)
+
+top_platforms
+
+```
+
+```{r}
+ggplot(top_platforms,
+       aes(x = reorder(console, Total_Sales),
+           y = Total_Sales)) +
+  geom_bar(stat = "identity") +
+  coord_flip() +
+  labs(
+    title = "Top 10 Consoles by Global Sales",
+    x = "Console",
+    y = "Sales (Millions)"
+  )
+
+```
+
+```{r}
+top_publishers <- vg %>%
+  group_by(publisher) %>%
+  summarise(Total_Sales = sum(total_sales, na.rm = TRUE)) %>%
+  arrange(desc(Total_Sales)) %>%
+  slice_head(n = 10)
+
+top_publishers
+
+```
+
+```{r}
+ggplot(top_publishers,
+       aes(x = reorder(publisher, Total_Sales),
+           y = Total_Sales)) +
+  geom_bar(stat = "identity") +
+  coord_flip() +
+  labs(
+    title = "Top 10 Publishers by Global Sales",
+    x = "Publisher",
+    y = "Sales (Millions)"
+  )
+
+
+```
+
+```{r}
+ggplot(vg, aes(x = total_sales)) +
+  geom_histogram(bins = 30) +
+  labs(
+    title = "Distribution of Global Video Game Sales",
+    x = "Global Sales (Millions)",
+    y = "Number of Games"
+  )
+
+```
+
+```{r}
+vg$release_year <- as.numeric(format(as.Date(vg$release_date), "%Y"))
+
+```
+
+```{r}
+sales_by_year <- vg %>%
+  group_by(release_year) %>%
+  summarise(Total_Sales = sum(total_sales, na.rm = TRUE))
+
+```
+
+```{r}
+ggplot(sales_by_year, aes(x = release_year, y = Total_Sales)) +
+  geom_line() +
+  labs(
+    title = "Global Video Game Sales Over Time",
+    x = "Year",
+    y = "Sales (Millions)"
+  )
+
+```
+
