@@ -1,0 +1,243 @@
+
+---
+title: "Exploring GWalkR"
+author: "Jerome Torregosa"
+date: "`r Sys.Date()`"
+output: pdf_document
+---
+  
+  ```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  warning = FALSE
+)
+```
+
+
+install.packages("rmarkdown")
+
+# Introduction
+
+
+#GWalkR is an interactive R package designed to simplify exploratory data analysis (EDA). It provides a
+#drag-and-drop interface that enables users to transform data into data visualizations, facilitating a deeper
+#understanding of data sets without extensive coding.
+
+
+install.packages("tinytex")
+tinytex::install_tinytex()
+
+# 1.1 Package Installation (Run only if packages are not installed)
+
+# install.packages(c("GWalkR", "palmerpenguins", "tidyverse"))
+
+# 1.2 Load Required Libraries
+
+library(GWalkR)
+
+library(palmerpenguins)
+
+library(tidyverse)
+
+# 1.3 Data Preparation and Cleaning# Load the raw data and perform cleaning steps:
+# - Remove rows with any missing values (NA) for complete case analysis.
+# - Ensure categorical variables are explicitly set as factors.
+
+penguins_clean <- penguins %>%
+  
+  drop_na() %>%
+  
+  mutate(
+    
+    species = as.factor(species),
+    
+    island = as.factor(island),
+    
+    sex = as.factor(sex)
+    
+  )
+
+# 1.4 Initial Data Inspection# Glimpse provides a transposed summary of the 
+  #dataframe structure and initial data points.
+
+print("--- Initial Data Inspection (glimpse) ---")
+
+glimpse(penguins_clean)
+
+# 1.5 Launching the Interactive Environment (Run this to start GWalkR)
+# GWalkR launches an interactive Shiny app in your browser/R Studio viewer.
+# Users can drag-and-drop variables to rapidly generate plots and summaries.
+
+print("--- Launching GWalkR for Interactive EDA (closes when you stop the R session) ---")
+
+gwalkr(penguins_clean)
+
+# Section 2: Static Visualization and Interpretation (ggplot2)
+
+# The following visualizations formalize key findings derived from the initial EDA phase.
+
+#2.1 Comparison of Bill Dimensions by Species
+
+
+
+
+
+# Bill Length vs. Depth, colored by Species.
+
+# stat_ellipse highlights the 95% confidence region for each species group.
+
+plot_bill_dims <- ggplot(penguins_clean, aes(x = bill_length_mm, y = bill_depth_mm, color = species)) +
+  
+  geom_point(alpha = 0.6) +
+  
+  stat_ellipse(type = "norm", level = 0.95, linewidth = 0.7) +
+  
+  labs(
+    
+    title = "1. Bill Dimensions: Length vs. Depth by Species",
+    
+    subtitle = "95% Confidence Ellipses show clear species separation.",
+    
+    x = "Bill Length (mm)",
+    
+    y = "Bill Depth (mm)",
+    
+    color = "Species"
+    
+  ) +
+  
+  theme_minimal()
+
+
+
+print(plot_bill_dims)
+
+# Interpretation: Gentoo (longer, shallower bill) and Adelie/Chinstrap show distinct clustering.
+
+#2.2 Distribution of Body Mass Across Islands
+
+
+
+
+
+# Body Mass distribution visualized as a Violin Plot, showing the density shape.
+
+# Boxplots are overlaid to show median and quartiles.
+
+plot_body_mass <- ggplot(penguins_clean, aes(x = island, y = body_mass_g, fill = island)) +
+  
+  geom_violin(trim = FALSE, alpha = 0.6) +
+  
+  geom_boxplot(width = 0.1, outlier.shape = NA) +
+  
+  labs(
+    
+    title = "2. Body Mass Distribution by Island",
+    
+    subtitle = "Bimodal distribution on Biscoe is due to the presence of larger Gentoo penguins.",
+    
+    x = "Island",
+    
+    y = "Body Mass (grams)"
+    
+  ) +
+  
+  theme_minimal() +
+  
+  theme(legend.position = "none")
+
+
+
+print(plot_body_mass)
+
+# Interpretation: Biscoe's higher and bimodal mass distribution is explained by the exclusive presence of Gentoo penguins.
+
+# 2.3 Mean Flipper Length with Error Bars by Species and Sex
+
+
+
+
+
+# Bar plot showing the mean flipper length, grouped by Species and colored by Sex.
+# Error bars represent the standard error (mean_se), indicating the precision of the mean estimate.
+
+plot_flipper_length <- ggplot(penguins_clean, aes(x = species, y = flipper_length_mm, fill = sex)) +
+  
+  stat_summary(fun = mean, geom = "bar", position = position_dodge(0.9), alpha = 0.7) +
+  
+  stat_summary(fun.data = mean_se, geom = "errorbar", position = position_dodge(0.9), width = 0.2) +
+  
+  labs(
+    
+    title = "3. Mean Flipper Length: Sex Differences Within Species",
+    
+    subtitle = "Error bars indicate the Standard Error of the Mean (SEM).",
+    
+    x = "Species",
+    
+    y = "Mean Flipper Length (mm)",
+    
+    fill = "Sex"
+    
+  ) +
+  
+  theme_minimal()
+
+
+
+print(plot_flipper_length)
+
+# Interpretation: Males consistently have greater mean flipper lengths (sexual dimorphism) across all species.
+
+
+# 2.4 Count of Penguins by Island and Species
+
+
+
+
+
+# Stacked bar chart showing the composition of penguin populations on each island.
+
+plot_composition <- ggplot(penguins_clean, aes(x = island, fill = species)) +
+  
+  geom_bar(position = "stack") +
+  
+  labs(
+    
+    title = "4. Penguin Population Composition by Island",subtitle = "Adelie is the only species found on all three islands.",
+    
+    x = "Island",
+    
+    y = "Count of Penguins",
+    
+    fill = "Species"
+    
+  ) +
+  
+  theme_minimal()
+
+
+
+print(plot_composition)
+
+# Interpretation: Confirms the geographic segregation: Gentoo on Biscoe, Chinstrap on Dream, and Adelie across all three.
+
+#Section 3: Discussion
+
+
+
+
+
+# Discussion Points Summary:
+# - GWalkR provided rapid, interactive discovery (low friction).
+# - ggplot2 provided high-quality, reproducible output for formal reporting (high control).
+# - The analysis confirmed sexual dimorphism and strict geographical segregation, explaining observed trait distributions (e.g., body mass).
+
+
+
+print("--- Discussion Summary ---")
+
+print("A blended approach, leveraging GWalkR for rapid discovery and ggplot2 for production-quality graphics, offers the most efficient and robust EDA workflow.")
+
+
